@@ -51,3 +51,17 @@ class Dossier {
   final List<String> attachments;
   final List<HistoryEntry> history;
 }
+
+/// Tiêu chí mẫu nội bộ, không phải xác nhận pháp lý.
+extension InternalDossier on Dossier {
+  List<String> get missingParts => [
+    if (title.trim().isEmpty) 'Tên hồ sơ',
+    if (owner.trim().isEmpty) 'Người phụ trách',
+    if (attachments.isEmpty) 'Tài liệu minh chứng',
+    if (status == DossierStatus.needUpdate) 'Nội dung cần bổ sung',
+  ];
+  bool get isComplete => missingParts.isEmpty && status != DossierStatus.notCreated;
+  bool get isOverdue => !isComplete && dueDate != null && DateUtils.dateOnly(dueDate!).isBefore(DateUtils.dateOnly(DateTime.now()));
+  String get internalLabel => isComplete ? 'Đầy đủ' : isOverdue ? 'Quá hạn' : 'Còn thiếu';
+  Color get internalColor => isComplete ? AppColors.success : AppColors.danger;
+}

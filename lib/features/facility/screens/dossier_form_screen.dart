@@ -28,6 +28,7 @@ class _DossierFormScreenState extends State<DossierFormScreen> {
   late String _retention = widget.dossier?.retention ?? '05 năm';
   List<FormTemplate> _templates = [];
 
+  final _file = TextEditingController();
   bool get _isEdit => widget.dossier != null;
 
   String _templateRetention(String code) {
@@ -42,14 +43,15 @@ class _DossierFormScreenState extends State<DossierFormScreen> {
       if (!mounted) return;
       setState(() {
         _templates = list;
-        _formCode ??= list.first.code;
-        if (widget.dossier == null) _retention = _templateRetention(_formCode!);
+        _formCode ??= list.firstOrNull?.code;
+        if (widget.dossier == null && _formCode != null) _retention = _templateRetention(_formCode!);
       });
     });
   }
 
   @override
   void dispose() {
+    _file.dispose();
     _title.dispose();
     _owner.dispose();
     _note.dispose();
@@ -82,6 +84,11 @@ class _DossierFormScreenState extends State<DossierFormScreen> {
     if (_isEdit) {
       d.history.add(HistoryEntry(time: now, actor: 'Bạn', action: 'Cập nhật nội dung'));
     }
+    if (_file.text.trim().isNotEmpty) {
+      d.attachments.add(_file.text.trim());
+      if (d.status == DossierStatus.needUpdate) d.status = DossierStatus.draft;
+    }
+    if (d.status == DossierStatus.notCreated) d.status = DossierStatus.draft;
     await Locator.facility.saveDossier(d);
     if (!mounted) return;
     showSnack(context, _isEdit ? 'Đã cập nhật hồ sơ' : 'Đã tạo bản nháp hồ sơ');
@@ -116,8 +123,8 @@ class _DossierFormScreenState extends State<DossierFormScreen> {
                       if (!_isEdit) _retention = _templateRetention(v);
                     }),
                   ),
-                  AppTextField(label: 'Tên hồ sơ', controller: _title, required: true),
-                  AppTextField(label: 'Người phụ trách', controller: _owner, required: true),
+                  AppTextField(label: 'Tên hồ sơ', controller: _title, required: false),
+                  AppTextField(label: 'Người phụ trách', controller: _owner, required: false),
                   DatePickerField(
                     label: 'Ngày đến hạn',
                     value: _due,
@@ -132,6 +139,8 @@ class _DossierFormScreenState extends State<DossierFormScreen> {
                     onChanged: (v) => setState(() => _retention = v),
                   ),
                   AppTextField(label: 'Ghi chú', controller: _note, maxLines: 3),
+                  AppTextField(label: 'Tên tệp minh chứng (mô phỏng)', controller: _file),
+                  const Text('Chưa tải tệp thật. Thiếu tên, người phụ trách hoặc minh chứng thì hồ sơ vẫn chưa đầy đủ.'),
                   const Text(
                     'Các trường riêng của từng biểu mẫu sẽ được bổ sung khi có '
                     'nội dung chính thức của mẫu.',

@@ -1,5 +1,4 @@
 import '../../../core/mock/mock_database.dart';
-import '../../acceptance/models/acceptance.dart';
 import '../models/dossier.dart';
 import '../models/facility.dart';
 import '../models/form_template.dart';
@@ -34,12 +33,8 @@ class MockFacilityRepository implements FacilityRepository {
     if (!_db.facilities.contains(facility)) {
       _db.facilities.add(facility);
     } else {
-      // Thông tin cơ sở thay đổi → phải cập nhật PC01 trong 72 giờ.
-      final pc01 = _db.pc01For(facility.id);
-      if (pc01.status == DeclarationStatus.synced || pc01.status == DeclarationStatus.needUpdate) {
-        pc01.status = DeclarationStatus.needUpdate;
-        pc01.changedAt ??= DateTime.now();
-        if (!pc01.changes.contains('Cập nhật hồ sơ cơ sở')) pc01.changes.add('Cập nhật hồ sơ cơ sở');
+      for (final d in _db.dossiers.where((d) => d.formCode == 'PC01')) {
+        d.status = DossierStatus.needUpdate;
       }
     }
     await mockDelay(null);
@@ -50,7 +45,16 @@ class MockFacilityRepository implements FacilityRepository {
       mockDelay(_db.formTemplates.toList());
 
   @override
-  Future<List<Dossier>> getDossiers() => mockDelay(_db.dossiers.toList());
+  Future<List<Dossier>> getDossiers() {
+    final f = _db.currentFacility;
+    final candidates = <String,String>{'PC01':'Thông tin cơ sở', 'PC02':'Tự kiểm tra an toàn', 'PC06':'Phương án chữa cháy, CNCH', 'TT36-M01':'Sổ theo dõi phương tiện', if (f.hasConstruction) 'PC12':'Thẩm định thiết kế', if (f.hasConstruction) 'PC18':'Nghiệm thu PCCC'};
+    for (final entry in candidates.entries) {
+      if (!_db.dossiers.any((d) => d.formCode == entry.key)) {
+        _db.dossiers.add(Dossier(id: '${f.id}-${entry.key}', formCode: entry.key, title: entry.value, owner: f.officerName, status: DossierStatus.notCreated, updatedAt: DateTime.now()));
+      }
+    }
+    return mockDelay(_db.dossiers.toList());
+  }
 
   @override
   Future<Dossier> getDossier(String id) =>

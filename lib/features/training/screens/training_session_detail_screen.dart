@@ -191,7 +191,15 @@ class _TrainingSessionDetailScreenState extends State<TrainingSessionDetailScree
                 children: [
                   AttachmentList(
                     files: s.attachments,
-                    onAdd: () => showComingSoon(context, 'Đính kèm minh chứng'),
+                    onAdd: () async {
+                      final name = await showDialog<String>(context: context, builder: (c) {
+                        String value = '';
+                        return AlertDialog(title: const Text('Tên tệp minh chứng mẫu'), content: TextField(onChanged: (v) => value = v), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Hủy')), FilledButton(onPressed: () => Navigator.pop(c, value.trim()), child: const Text('Thêm'))]);
+                      });
+                      if (!mounted || name == null || name.isEmpty) return;
+                      s.attachments.add(name);
+                      await _save(s);
+                    },
                   ),
                 ],
               ),

@@ -9,134 +9,23 @@ import '../../../core/widgets/choice_filter_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../models/training.dart';
-import 'training_plan_detail_screen.dart';
-import 'training_plan_form_screen.dart';
 import 'training_session_detail_screen.dart';
 import 'training_session_form_screen.dart';
 
 /// Chức năng 4: Huấn luyện, bồi dưỡng nghiệp vụ.
 class TrainingHubScreen extends StatelessWidget {
-  const TrainingHubScreen({super.key});
+  const TrainingHubScreen({super.key, this.dissemination = false});
+  final bool dissemination;
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Huấn luyện, bồi dưỡng'),
-          bottom: const TabBar(
-            tabs: [Tab(text: 'Kế hoạch'), Tab(text: 'Buổi huấn luyện')],
-          ),
-        ),
-        body: const TabBarView(children: [_PlansTab(), _SessionsTab()]),
-      ),
-    );
-  }
-}
-
-class _PlansTab extends StatefulWidget {
-  const _PlansTab();
-
-  @override
-  State<_PlansTab> createState() => _PlansTabState();
-}
-
-class _PlansTabState extends State<_PlansTab> {
-  late Future<(List<TrainingPlan>, List<TrainingSession>)> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = _load();
-  }
-
-  Future<(List<TrainingPlan>, List<TrainingSession>)> _load() async {
-    final plans = await Locator.training.getPlans();
-    final sessions = await Locator.training.getSessions();
-    return (plans, sessions);
-  }
-
-  void _reload() => setState(() => _future = _load());
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await pushScreen(context, const TrainingPlanFormScreen());
-          _reload();
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Lập kế hoạch'),
-      ),
-      body: AsyncBody<(List<TrainingPlan>, List<TrainingSession>)>(
-        future: _future,
-        builder: (context, data) {
-          final (plans, sessions) = data;
-          if (plans.isEmpty) {
-            return const EmptyState(icon: Icons.event_note, message: 'Chưa có kế hoạch huấn luyện');
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-            itemCount: plans.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (context, i) {
-              final p = plans[i];
-              final ofPlan = sessions.where((s) => s.planId == p.id).toList();
-              final done = ofPlan.where((s) => s.status == SessionStatus.done).length;
-              final missed = ofPlan.where((s) => s.status == SessionStatus.missed).length;
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () async {
-                    await pushScreen(context, TrainingPlanDetailScreen(planId: p.id));
-                    _reload();
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            StatusChip(label: p.period, color: AppColors.gold),
-                            const Spacer(),
-                            if (missed > 0)
-                              StatusChip(label: '$missed buổi chưa thực hiện', color: AppColors.danger),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(p.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 10),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(
-                            value: ofPlan.isEmpty ? 0 : done / ofPlan.length,
-                            minHeight: 7,
-                            backgroundColor: AppColors.border,
-                            color: AppColors.success,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text('Hoàn thành $done/${ofPlan.length} buổi',
-                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
+    return Scaffold(appBar: AppBar(title: Text(dissemination ? 'Tuyên truyền và phổ biến' : 'Huấn luyện và bồi dưỡng')), body: _SessionsTab(dissemination: dissemination));
   }
 }
 
 class _SessionsTab extends StatefulWidget {
-  const _SessionsTab();
+  const _SessionsTab({this.dissemination = false});
+  final bool dissemination;
 
   @override
   State<_SessionsTab> createState() => _SessionsTabState();
@@ -161,7 +50,7 @@ class _SessionsTabState extends State<_SessionsTab> {
       floatingActionButton: FloatingActionButton(
         tooltip: 'Tạo buổi huấn luyện',
         onPressed: () async {
-          await pushScreen(context, const TrainingSessionFormScreen());
+          await pushScreen(context, TrainingSessionFormScreen(presetKind: widget.dissemination ? sessionKinds.last : sessionKinds.first));
           _reload();
         },
         child: const Icon(Icons.add),
@@ -169,7 +58,7 @@ class _SessionsTabState extends State<_SessionsTab> {
       body: AsyncBody<List<TrainingSession>>(
         future: _future,
         builder: (context, all) {
-          final list = all.where((s) => _status == null || s.status == _status).toList();
+          final list = all.where((s) => (s.kind == sessionKinds.last) == widget.dissemination && (_status == null || s.status == _status)).toList();
           return Column(
             children: [
               const SizedBox(height: 8),

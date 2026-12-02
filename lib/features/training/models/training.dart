@@ -16,7 +16,7 @@ const trainingFormats = ['Lý thuyết', 'Thực hành', 'Lý thuyết + thực 
 const attendanceResults = ['Đạt', 'Cần bổ sung', 'Không đạt'];
 
 /// Loại buổi: tính giờ riêng theo Điều 22 NĐ 347/2026.
-const sessionKinds = ['Huấn luyện nghiệp vụ', 'Bồi dưỡng nghiệp vụ'];
+const sessionKinds = ['Huấn luyện nghiệp vụ', 'Bồi dưỡng nghiệp vụ', 'Tuyên truyền và phổ biến'];
 
 /// Kế hoạch huấn luyện (theo tháng / quý / năm). Một kế hoạch gồm nhiều buổi.
 class TrainingPlan {

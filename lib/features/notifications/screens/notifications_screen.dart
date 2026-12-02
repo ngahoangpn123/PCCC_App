@@ -11,7 +11,7 @@ import '../../../core/widgets/status_chip.dart';
 import '../models/app_notification.dart';
 import 'notification_detail_screen.dart';
 
-enum _StateFilter { pending, resolved, all }
+enum _StateFilter { unread, all }
 
 /// Trung tâm thông báo và cảnh báo tự động.
 class NotificationsScreen extends StatefulWidget {
@@ -28,7 +28,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   late Future<List<AppNotification>> _future;
   NotifCategory? _category;
   NotifPriority? _priority;
-  _StateFilter _state = _StateFilter.pending;
+  _StateFilter _state = _StateFilter.unread;
   int _days = 0; // 0 = mọi thời gian
 
   @override
@@ -133,8 +133,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             final okCat = _category == null || n.category == _category;
             final okPri = _priority == null || n.priority == _priority;
             final okState = switch (_state) {
-              _StateFilter.pending => !n.resolved,
-              _StateFilter.resolved => n.resolved,
+              _StateFilter.unread => !n.read,
               _StateFilter.all => true,
             };
             final okTime = _days == 0 || now.difference(n.createdAt).inDays < _days;
@@ -153,8 +152,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 child: SegmentedButton<_StateFilter>(
                   showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(value: _StateFilter.pending, label: Text('Chưa xử lý')),
-                    ButtonSegment(value: _StateFilter.resolved, label: Text('Đã xử lý')),
+                    ButtonSegment(value: _StateFilter.unread, label: Text('Chưa đọc')),
                     ButtonSegment(value: _StateFilter.all, label: Text('Tất cả')),
                   ],
                   selected: {_state},

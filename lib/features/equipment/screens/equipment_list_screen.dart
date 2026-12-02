@@ -12,7 +12,6 @@ import '../../../core/widgets/status_chip.dart';
 import '../models/equipment.dart';
 import 'equipment_detail_screen.dart';
 import 'equipment_form_screen.dart';
-import 'qr_scan_screen.dart';
 
 /// Chức năng 3: Danh sách phương tiện, thiết bị PCCC & CNCH.
 class EquipmentListScreen extends StatefulWidget {
@@ -41,16 +40,6 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Phương tiện & thiết bị'),
-        actions: [
-          IconButton(
-            tooltip: 'Quét mã QR để kiểm tra',
-            icon: const Icon(Icons.qr_code_scanner),
-            onPressed: () async {
-              await pushScreen(context, const QrScanScreen());
-              _reload();
-            },
-          ),
-        ],
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Thêm thiết bị',

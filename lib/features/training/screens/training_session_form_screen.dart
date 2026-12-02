@@ -7,10 +7,11 @@ import '../../team/models/member.dart';
 import '../models/training.dart';
 
 class TrainingSessionFormScreen extends StatefulWidget {
-  const TrainingSessionFormScreen({super.key, this.session, this.presetPlanId});
+  const TrainingSessionFormScreen({super.key, this.session, this.presetPlanId, this.presetKind});
 
   final TrainingSession? session;
   final String? presetPlanId;
+  final String? presetKind;
 
   @override
   State<TrainingSessionFormScreen> createState() => _TrainingSessionFormScreenState();
@@ -28,14 +29,14 @@ class _TrainingSessionFormScreenState extends State<TrainingSessionFormScreen> {
       ? '08:00'
       : '${widget.session!.date.hour.toString().padLeft(2, '0')}:${widget.session!.date.minute.toString().padLeft(2, '0')}';
   late String _format = widget.session?.format ?? trainingFormats.last;
-  late String _kind = widget.session?.kind ?? sessionKinds.first;
+  late String _kind = widget.session?.kind ?? widget.presetKind ?? sessionKinds.first;
   late String? _planId = widget.session?.planId ?? widget.presetPlanId;
   late final Set<String> _participants = {
     ...?widget.session?.attendance.map((a) => a.memberId),
   };
 
-  List<TrainingPlan> _plans = [];
   List<Member> _members = [];
+  bool _loaded = false;
 
   bool get _isEdit => widget.session != null;
 
@@ -46,13 +47,11 @@ class _TrainingSessionFormScreenState extends State<TrainingSessionFormScreen> {
   }
 
   Future<void> _loadData() async {
-    final plans = await Locator.training.getPlans();
     final members = await Locator.team.getMembers();
     if (!mounted) return;
     setState(() {
-      _plans = plans;
+      _loaded = true;
       _members = members.where((m) => m.status != MemberStatus.left).toList();
-      _planId ??= plans.isEmpty ? null : plans.first.id;
     });
   }
 
@@ -66,11 +65,7 @@ class _TrainingSessionFormScreenState extends State<TrainingSessionFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final planId = _planId;
-    if (planId == null) {
-      showSnack(context, 'Hãy tạo kế hoạch huấn luyện trước');
-      return;
-    }
+    final planId = _planId ?? '';
     final parts = _time.split(':');
     final start = DateTime(_date.year, _date.month, _date.day, int.parse(parts[0]), int.parse(parts[1]));
     final s = widget.session ??
@@ -99,7 +94,7 @@ class _TrainingSessionFormScreenState extends State<TrainingSessionFormScreen> {
     s.attendance.removeWhere((a) => !_participants.contains(a.memberId));
     for (final id in _participants) {
       if (!s.attendance.any((a) => a.memberId == id)) {
-        s.attendance.add(Attendance(memberId: id));
+        s.attendance.add(Attendance(memberId: id, present: false, result: 'Cần bổ sung'));
       }
     }
     await Locator.training.saveSession(s);
@@ -113,7 +108,7 @@ class _TrainingSessionFormScreenState extends State<TrainingSessionFormScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Sửa buổi huấn luyện' : 'Tạo buổi huấn luyện')),
       bottomNavigationBar: BottomActionBar(label: 'Lưu', onPressed: _save),
-      body: _members.isEmpty
+      body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : Form(
               key: _formKey,
@@ -121,14 +116,6 @@ class _TrainingSessionFormScreenState extends State<TrainingSessionFormScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   const FormSectionTitle('Thông tin buổi học'),
-                  if (_plans.isNotEmpty)
-                    DropdownField<String>(
-                      label: 'Thuộc kế hoạch',
-                      value: _planId ?? _plans.first.id,
-                      items: _plans.map((p) => p.id).toList(),
-                      labelOf: (id) => _plans.firstWhere((p) => p.id == id).title,
-                      onChanged: (v) => setState(() => _planId = v),
-                    ),
                   AppTextField(label: 'Tên buổi / chủ đề', controller: _title, required: true),
                   Row(
                     children: [

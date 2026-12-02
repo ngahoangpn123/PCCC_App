@@ -23,7 +23,7 @@ class DossierListTab extends StatefulWidget {
 
 class _DossierListTabState extends State<DossierListTab> {
   late Future<List<Dossier>> _future;
-  DossierStatus? _status;
+  String _status = 'Tất cả';
   String _query = '';
 
   @override
@@ -51,7 +51,7 @@ class _DossierListTabState extends State<DossierListTab> {
         builder: (context, all) {
           final q = _query.toLowerCase();
           final list = all.where((d) {
-            final okStatus = _status == null || d.status == _status;
+            final okStatus = _status == 'Tất cả' || (_status == 'Đầy đủ' ? d.isComplete : !d.isComplete);
             final okQuery = q.isEmpty ||
                 d.title.toLowerCase().contains(q) ||
                 d.formCode.toLowerCase().contains(q);
@@ -60,22 +60,27 @@ class _DossierListTabState extends State<DossierListTab> {
             ..sort((a, b) {
               final ad = a.dueDate ?? DateTime(2100);
               final bd = b.dueDate ?? DateTime(2100);
-              return ad.compareTo(bd);
+              final rank = (Dossier d) => d.isOverdue ? 0 : d.isComplete ? 2 : 1;
+              final r = rank(a).compareTo(rank(b));
+              return r != 0 ? r : ad.compareTo(bd);
             });
 
           return Column(
             children: [
+              Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(children: [
+                Text('${all.where((d) => d.isComplete).length}/${all.length} hồ sơ đầy đủ', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: all.isNotEmpty && all.every((d) => d.isComplete) ? AppColors.success : AppColors.danger)),
+                const Text('Danh mục mẫu — chưa xác minh đầy đủ điều kiện áp dụng'),
+                Text('${all.where((d) => !d.isComplete && !d.isOverdue).length} còn thiếu · ${all.where((d) => d.isOverdue).length} quá hạn'),
+                OutlinedButton.icon(onPressed: () => showDialog<void>(context: context, builder: (c) => AlertDialog(title: const Text('Xem trước danh mục xuất PDF + ZIP'), content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('Mô phỏng: chưa tạo tệp thật.'), for (final d in all) ListTile(title: Text(d.title), subtitle: Text('${d.internalLabel} · ${d.attachments.length} tệp mẫu'))])), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Đóng'))])), icon: const Icon(Icons.download_outlined), label: const Text('Xuất bộ hồ sơ')),
+              ]))),
               SearchBox(
                 hint: 'Tìm hồ sơ theo tên hoặc mã mẫu',
                 onChanged: (v) => setState(() => _query = v),
               ),
-              ChoiceFilterBar<DossierStatus?>(
-                options: [null, ...DossierStatus.values],
+              ChoiceFilterBar<String>(
+                options: const ['Tất cả', 'Cần xử lý', 'Đầy đủ'],
                 selected: _status,
-                labelOf: (s) {
-                  final count = all.where((d) => s == null || d.status == s).length;
-                  return '${s?.label ?? 'Tất cả'} ($count)';
-                },
+                labelOf: (s) => s,
                 onSelected: (s) => setState(() => _status = s),
               ),
               Expanded(
@@ -136,7 +141,7 @@ class DossierCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  StatusChip(label: dossier.status.label, color: dossier.status.color),
+                  StatusChip(label: dossier.internalLabel, color: dossier.internalColor),
                 ],
               ),
               const SizedBox(height: 6),

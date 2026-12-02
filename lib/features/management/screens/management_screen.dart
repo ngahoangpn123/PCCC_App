@@ -6,20 +6,20 @@ import '../management_modules.dart';
 
 /// Tab "Quản lý": 6 module nghiệp vụ (Tự nghiệm thu là trọng tâm) + Báo cáo tổng hợp.
 class ManagementScreen extends StatelessWidget {
-  const ManagementScreen({super.key});
+  const ManagementScreen({super.key, this.headerAction});
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
     final modules = managementModules;
     return Scaffold(
-      appBar: AppBar(title: const Text('Quản lý')),
+      appBar: AppBar(title: const Text('Quản lý'), actions: [if (headerAction != null) headerAction!]),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: modules.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
           final m = modules[i];
-          final isReport = i == modules.length - 1;
           return Card(
             clipBehavior: Clip.antiAlias,
             shape: m.highlight
@@ -56,7 +56,7 @@ class ManagementScreen extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  isReport ? m.title : '${i + 1}. ${m.title}',
+                                  m.title,
                                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                                 ),
                               ),

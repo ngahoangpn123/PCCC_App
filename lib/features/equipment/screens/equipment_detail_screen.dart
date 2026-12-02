@@ -107,11 +107,6 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                           ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Mã QR của thiết bị',
-                        icon: const Icon(Icons.qr_code_2, size: 32),
-                        onPressed: () => showComingSoon(context, 'In mã QR dán tại thiết bị'),
-                      ),
                     ],
                   ),
                 ),

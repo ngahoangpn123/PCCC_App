@@ -22,22 +22,35 @@ Future<T> mockDelay<T>(T value) =>
 /// sẽ đọc/ghi Supabase thay vì lớp này.
 class MockDatabase {
   MockDatabase._() {
+    _seeding = true;
     _seed();
+    _seeding = false;
   }
 
   static final MockDatabase instance = MockDatabase._();
 
+  bool _seeding = false;
+  String get _scope => _seeding ? 'f1' : AppSession.instance.currentFacilityId;
   final List<Facility> facilities = [];
   final List<FormTemplate> formTemplates = [];
-  final List<Dossier> dossiers = [];
-  final List<Member> members = [];
-  final List<Shift> shifts = [];
-  final List<Equipment> equipment = [];
-  final List<TrainingPlan> trainingPlans = [];
-  final List<TrainingSession> trainingSessions = [];
-  final List<Scenario> scenarios = [];
-  final List<Drill> drills = [];
-  final List<AppNotification> notifications = [];
+  final Map<String, List<Dossier>> _dossiers = {};
+  List<Dossier> get dossiers => _dossiers.putIfAbsent(_scope, () => []);
+  final Map<String, List<Member>> _members = {};
+  List<Member> get members => _members.putIfAbsent(_scope, () => []);
+  final Map<String, List<Shift>> _shifts = {};
+  List<Shift> get shifts => _shifts.putIfAbsent(_scope, () => []);
+  final Map<String, List<Equipment>> _equipment = {};
+  List<Equipment> get equipment => _equipment.putIfAbsent(_scope, () => []);
+  final Map<String, List<TrainingPlan>> _trainingPlans = {};
+  List<TrainingPlan> get trainingPlans => _trainingPlans.putIfAbsent(_scope, () => []);
+  final Map<String, List<TrainingSession>> _trainingSessions = {};
+  List<TrainingSession> get trainingSessions => _trainingSessions.putIfAbsent(_scope, () => []);
+  final Map<String, List<Scenario>> _scenarios = {};
+  List<Scenario> get scenarios => _scenarios.putIfAbsent(_scope, () => []);
+  final Map<String, List<Drill>> _drills = {};
+  List<Drill> get drills => _drills.putIfAbsent(_scope, () => []);
+  final Map<String, List<AppNotification>> _notifications = {};
+  List<AppNotification> get notifications => _notifications.putIfAbsent(_scope, () => []);
   final List<DelegatedUser> delegates = [];
   final List<ActivityLog> activityLogs = [];
   late UserAccount account;
