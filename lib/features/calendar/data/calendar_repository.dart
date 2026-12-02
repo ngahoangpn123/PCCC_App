@@ -16,14 +16,13 @@ class MockCalendarRepository implements CalendarRepository {
   Future<List<CalendarEvent>> getEvents() {
     final events = <CalendarEvent>[
       for (final t in _db.trainingSessions)
-        if (t.status == SessionStatus.planned)
-          CalendarEvent(
-            date: t.date,
-            title: t.title,
-            subtitle: '${t.kind} · ${t.location}',
-            kind: EventKind.training,
-            refId: t.id,
-          ),
+        CalendarEvent(
+          date: t.date,
+          title: t.title,
+          subtitle: '${t.kind} · ${t.status.label} · ${t.location}',
+          kind: EventKind.training,
+          refId: t.id,
+        ),
       for (final d in _db.drills)
         CalendarEvent(
           date: d.date,

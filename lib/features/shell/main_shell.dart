@@ -37,8 +37,8 @@ class _MainShellState extends State<MainShell> {
       icon: Badge(isLabelVisible: _unread > 0, label: Text('$_unread'), child: const Icon(Icons.notifications_outlined)));
     final page = switch (_index) {
       0 => HomeScreen(onOpenTab: _goTo, headerAction: bell),
-      1 => FacilityHubScreen(headerAction: bell),
-      2 => ManagementScreen(headerAction: bell),
+      1 => ManagementScreen(headerAction: bell),
+      2 => FacilityHubScreen(headerAction: bell),
       3 => ActivityScreen(headerAction: bell),
       _ => ProfileScreen(headerAction: bell),
     };
@@ -46,8 +46,8 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(selectedIndex: _index, onDestinationSelected: _goTo,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Trang chủ'),
-          NavigationDestination(icon: Icon(Icons.folder_open_outlined), label: 'Hồ sơ'),
           NavigationDestination(icon: Icon(Icons.grid_view_outlined), label: 'Quản lý'),
+          NavigationDestination(icon: Icon(Icons.folder_open_outlined), label: 'Hồ sơ'),
           NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Hoạt động'),
           NavigationDestination(icon: Icon(Icons.person_outline), label: 'Cá nhân'),
         ]));

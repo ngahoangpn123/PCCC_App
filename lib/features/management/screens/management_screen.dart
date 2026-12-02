@@ -1,101 +1,38 @@
 import 'package:flutter/material.dart';
-
+import '../../../core/di/locator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/ui_helpers.dart';
+import '../../../core/widgets/async_body.dart';
+import '../../team/models/member.dart';
+import '../../equipment/models/equipment.dart';
 import '../management_modules.dart';
 
-/// Tab "Quản lý": 6 module nghiệp vụ (Tự nghiệm thu là trọng tâm) + Báo cáo tổng hợp.
-class ManagementScreen extends StatelessWidget {
+class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key, this.headerAction});
   final Widget? headerAction;
-
   @override
-  Widget build(BuildContext context) {
-    final modules = managementModules;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Quản lý'), actions: [if (headerAction != null) headerAction!]),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: modules.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, i) {
-          final m = modules[i];
-          return Card(
-            clipBehavior: Clip.antiAlias,
-            shape: m.highlight
-                ? RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppColors.primary, width: 1.5),
-                  )
-                : null,
-            child: InkWell(
-              onTap: () => pushScreen(context, m.builder()),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: m.highlight ? AppColors.primary : AppColors.goldLight,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        m.icon,
-                        color: m.highlight ? Colors.white : AppColors.primary,
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  m.title,
-                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                              if (m.highlight) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.danger,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: const Text(
-                                    'TRỌNG TÂM',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            m.subtitle,
-                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right, color: AppColors.neutral),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
+  State<ManagementScreen> createState() => _ManagementScreenState();
+}
+class _ManagementScreenState extends State<ManagementScreen> {
+  late Future<(List<Member>, List<Equipment>)> _future = _load();
+  Future<(List<Member>, List<Equipment>)> _load() async => (await Locator.team.getMembers(), await Locator.equipment.getEquipment());
+  Future<void> _open(int index) async {
+    await pushScreen(context, managementModules[index].builder());
+    if (mounted) setState(() => _future = _load());
   }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Quản lý'), actions: [if (widget.headerAction != null) widget.headerAction!]),
+    body: AsyncBody<(List<Member>, List<Equipment>)>(future: _future, builder: (context, data) {
+      final (members, equipment) = data;
+      return ListView(padding: const EdgeInsets.all(16), children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: _tile(0, members.length, '${members.where((m) => m.status == MemberStatus.active).length} đang tham gia')),
+          const SizedBox(width: 12),
+          Expanded(child: _tile(1, equipment.length, '${equipment.where((e) => e.status == EquipmentStatus.needCheck || e.status == EquipmentStatus.needRepair).length} cần xử lý')),
+        ]),
+      ]);
+    }),
+  );
+  Widget _tile(int index, int count, String subtitle) => Card(color: AppColors.primary, child: InkWell(borderRadius: BorderRadius.circular(16), onTap: () => _open(index), child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(managementModules[index].icon, color: AppColors.goldLight, size: 28), const SizedBox(height: 14), Text('$count', style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)), Text(managementModules[index].title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)), const SizedBox(height: 6), Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12))]))));
 }

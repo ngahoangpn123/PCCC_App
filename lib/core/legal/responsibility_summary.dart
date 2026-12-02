@@ -22,14 +22,14 @@ List<ResponsibilityItem> summarizeResponsibilities(List<Dossier> docs, List<Trai
   bool activity(bool dissemination) => sessions.any((s) => (s.kind == sessionKinds.last) == dissemination && s.status == SessionStatus.done && s.attendance.any((a) => a.present) && s.attachments.isNotEmpty);
   return [
     ResponsibilityItem('Tuyên truyền, phổ biến và huấn luyện', state(activity(true) && activity(false)), 3),
-    ResponsibilityItem('Tổ chức lực lượng và phân công', state(members.any((m) => m.status == MemberStatus.active && m.duty.trim().isNotEmpty)), 2),
-    ResponsibilityItem('Ban hành và phổ biến nội quy', state(false), 1),
-    ResponsibilityItem('Kiểm tra, giám sát và khắc phục', doc('PC02'), 1),
-    ResponsibilityItem('Duy trì điều kiện an toàn', state(false), 1),
-    ResponsibilityItem('Trang bị phương tiện', state(false), 2),
-    ResponsibilityItem('Bảo quản và bảo dưỡng', state(equipment.isNotEmpty && equipment.every((e) => e.status == EquipmentStatus.ok && e.records.isNotEmpty && daysFromToday(e.nextCheck) >= 0), equipment.any((e) => daysFromToday(e.nextCheck) < 0)), 2),
-    ResponsibilityItem('Phương án và thực tập', state(doc('PC06') == ResponsibilityState.done && drills.any((d) => d.result.trim().isNotEmpty && d.attachments.isNotEmpty && d.fixes.every((f) => f.done)), drills.any((d) => d.fixes.any((f) => !f.done && daysFromToday(f.due) < 0))), 1),
-    ResponsibilityItem('Lập và quản lý hồ sơ', state(docs.isNotEmpty && docs.every((d) => d.isComplete), docs.any((d) => d.isOverdue)), 1),
-    ResponsibilityItem('Khai báo và cập nhật thông tin', doc('PC01'), 1),
+    ResponsibilityItem('Tổ chức lực lượng và phân công', state(members.any((m) => m.status == MemberStatus.active && m.duty.trim().isNotEmpty)), 1),
+    ResponsibilityItem('Ban hành và phổ biến nội quy', state(false), 2),
+    ResponsibilityItem('Kiểm tra, giám sát và khắc phục', doc('PC02'), 2),
+    ResponsibilityItem('Duy trì điều kiện an toàn', state(false), 2),
+    ResponsibilityItem('Trang bị phương tiện', state(false), 1),
+    ResponsibilityItem('Bảo quản và bảo dưỡng', state(equipment.isNotEmpty && equipment.every((e) => e.status == EquipmentStatus.ok && e.records.isNotEmpty && daysFromToday(e.nextCheck) >= 0), equipment.any((e) => daysFromToday(e.nextCheck) < 0)), 1),
+    ResponsibilityItem('Phương án và thực tập', state(doc('PC06') == ResponsibilityState.done && drills.any((d) => d.result.trim().isNotEmpty && d.attachments.isNotEmpty && d.fixes.every((f) => f.done)), drills.any((d) => d.fixes.any((f) => !f.done && daysFromToday(f.due) < 0))), 2),
+    ResponsibilityItem('Lập và quản lý hồ sơ', state(docs.isNotEmpty && docs.every((d) => d.isComplete), docs.any((d) => d.isOverdue)), 2),
+    ResponsibilityItem('Khai báo và cập nhật thông tin', doc('PC01'), 2),
   ];
 }

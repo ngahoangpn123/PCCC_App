@@ -58,41 +58,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (context, a) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    PersonAvatar(a.name, radius: 30),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(a.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                          Text(a.role, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w600)),
-                          Text(a.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            ListenableBuilder(
-              listenable: AppSession.instance,
-              builder: (context, _) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.apartment, color: AppColors.primary),
-                  title: const Text('Cơ sở đang quản lý'),
-                  subtitle: Text(AppSession.instance.currentFacilityName),
-                  trailing: const Text('Đổi', style: TextStyle(color: AppColors.primary)),
-                  onTap: () => _open(const FacilitySwitchScreen()),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+            Card(color: AppColors.primaryDark, child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+              Row(children: [PersonAvatar(a.name, radius: 26), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a.name, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text(a.role, style: const TextStyle(color: Colors.white70)), Text(a.email, style: const TextStyle(color: Colors.white70, fontSize: 12))]))]),
+              const SizedBox(height: 16),
+              Material(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(12), child: ListTile(leading: const Icon(Icons.business_outlined, color: Colors.white), title: const Text('Cơ sở đang quản lý', style: TextStyle(color: Colors.white70, fontSize: 12)), subtitle: Text(AppSession.instance.currentFacilityName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)), trailing: const Icon(Icons.expand_more, color: Colors.white), onTap: () => _open(const FacilitySwitchScreen()))),
+            ]))),
+            const SizedBox(height: 16),
             Card(
               child: Column(
                 children: [
