@@ -15,7 +15,9 @@ import 'equipment_form_screen.dart';
 
 /// Chức năng 3: Danh sách phương tiện, thiết bị PCCC & CNCH.
 class EquipmentListScreen extends StatefulWidget {
-  const EquipmentListScreen({super.key});
+  const EquipmentListScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<EquipmentListScreen> createState() => _EquipmentListScreenState();
@@ -38,14 +40,15 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Phương tiện & thiết bị'),
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(title: const Text('Phương tiện & thiết bị')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'equipment-list-add',
         tooltip: 'Thêm thiết bị',
         onPressed: () async {
           await pushScreen(context, const EquipmentFormScreen());
-          _reload();
+          if (mounted) _reload();
         },
         child: const Icon(Icons.add),
       ),
@@ -103,7 +106,7 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
                           item: list[i],
                           onTap: () async {
                             await pushScreen(context, EquipmentDetailScreen(equipmentId: list[i].id));
-                            _reload();
+                            if (mounted) _reload();
                           },
                         ),
                       ),

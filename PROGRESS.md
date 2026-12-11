@@ -1,3 +1,36 @@
+# PROGRESS — PCCC_App (bản cập nhật đề xuất 10/12/2026)
+
+## Trạng thái hiện hành (ưu tiên hơn nhật ký lịch sử bên dưới)
+
+- [x] Người dùng xác nhận UI hiện tại khá ổn; kết thúc giai đoạn thiết kế UI.
+- [x] Điều hướng đã thống nhất: Trang chủ · Quản lý · Hồ sơ · Hoạt động · Cá nhân; chuông thông báo.
+- [x] Trang chủ có header cơ sở, tiến độ hồ sơ/trách nhiệm và nội dung cần hoàn thành.
+- [x] Lịch tháng trong Hoạt động, chọn ngày xem sự kiện; yêu cầu bao gồm tuyên truyền và huấn luyện.
+- [ ] Xác nhận patch Quản lý hai tab con Nhân viên (mặc định) và Phương tiện đã áp dụng và chạy trên máy người dùng.
+- [ ] Xác nhận lịch hiển thị cả tuyên truyền và huấn luyện quá khứ/tương lai sau patch.
+- [ ] Chạy flutter analyze và kiểm thử hồi quy bản cuối; chưa có kết quả mới.
+- [x] Soạn báo cáo Chương 3 và bản dự thảo LEGAL_REQUIREMENTS.md, BUSINESS_RULES.md, DATABASE_DESIGN.md.
+- [ ] Xác minh toàn văn pháp luật, điều kiện áp dụng, biểu mẫu và thời hạn; duyệt quy tắc.
+- [ ] Chốt schema và tạo/chạy migration Supabase, RLS, Storage, seed.
+- [ ] Triển khai Auth và các Supabase repository; chưa nối backend.
+- [ ] Tệp thật, xuất PDF + ZIP, thông báo nền và kiểm thử bảo mật.
+
+## Quyết định phạm vi mới
+
+Quản lý bỏ màn hình trung gian hai card, dùng hai tab con trực tiếp. Phân công vẫn thuộc Nhân viên. Lịch tháng luôn hiển thị, không có danh sách Sắp tới độc lập. Không khôi phục module tự nghiệm thu/hậu kiểm, ca trực, báo cáo tổng hợp độc lập; giữ hồ sơ và trách nhiệm tương ứng nếu áp dụng. Các quyết định này cần đồng bộ PROJECT_CONTEXT.md mục 4, 5.3, 5.4. Giữ kiến trúc, bảng màu, Mock data; không tự thêm package.
+
+## Việc tiếp theo
+
+1. Xác nhận patch UI và kiểm thử hồi quy.
+2. Xác minh danh mục pháp lý và thuộc tính cơ sở.
+3. Duyệt BUSINESS_RULES và DATABASE_DESIGN, đối chiếu model Dart.
+4. Triển khai migration và kiểm thử RLS trước khi chuyển Locator sang Supabase.
+5. Tích hợp từng repository và kiểm thử từng chức năng.
+
+## Nhật ký lịch sử trước tái cấu trúc
+
+Phần dưới giữ nguyên nội dung PROGRESS cũ để truy vết. Các mô tả tab, module, TODO cũ không phải phạm vi MVP hiện hành. Không coi trạng thái cũ là xác nhận triển khai mới.
+
 # PROGRESS — PCCC_App
 
 File tiến độ, **cập nhật thường xuyên**. Sau mỗi lần sửa, tải bản mới lên Project files của ChatGPT (xóa bản cũ).
@@ -129,19 +162,3 @@ Mẫu: `- [dd/mm] Xong: <chức năng> — file chính: <đường dẫn> — đ
 - [20/10] Chuyển sang Flutter + Supabase, bỏ code Kotlin.
 - [07/11] Thay code Kotlin bằng dự án Flutter `pccc_app`, nhánh `flutter`; thêm cộng tác viên.
 - [26/11] Đối chiếu repo: UI gần đủ mọi chức năng với dữ liệu mẫu, chưa nối Supabase; cập nhật bản đồ file và kiến trúc trong file này.
-
-
-## 9. Tái cấu trúc UI v3 — bản thử nghiệm
-
-- Đã sửa source theo 5 tab mới, chuông thông báo, lịch thu gọn, dashboard hồ sơ và trách nhiệm mẫu.
-- Thu gọn Quản lý; thêm nhóm tuyên truyền bằng model TrainingSession hiện có.
-- Phân tách danh sách mock nghiệp vụ theo cơ sở; dữ liệu seed ở f1.
-- Giữ module cũ để tương thích. Chưa nối Supabase, chưa thêm thư viện.
-- Đã kiểm tra đường dẫn import tương đối; chưa chạy flutter analyze/build/test.
-- [ ] Chạy dart format, flutter analyze, flutter test và kiểm thử trên Android.
-- [ ] Hoàn thiện tiêu chí pháp lý, điều kiện áp dụng, chu kỳ và thành phần hồ sơ.
-- [ ] Hoàn thiện liên kết minh chứng giữa các nghiệp vụ, lịch khắc phục, lịch sử thông báo, cập nhật huy hiệu khi trở về từ màn hình con.
-- [ ] Rà soát màn hình cũ, phiên bản tài liệu, dữ liệu nhiều cơ sở và các luồng chưa hoàn thiện.
-- [ ] Triển khai lưu trữ tệp và xuất PDF/ZIP thật sau khi thống nhất thư viện và backend.
-
-Các mục 1–8 mô tả trạng thái trước tái cấu trúc, giữ để đối chiếu; chưa coi bản mới đã chạy ổn.

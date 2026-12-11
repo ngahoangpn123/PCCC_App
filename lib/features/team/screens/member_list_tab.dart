@@ -12,9 +12,12 @@ import '../../../core/widgets/status_chip.dart';
 import '../models/member.dart';
 import 'member_detail_screen.dart';
 import 'member_form_screen.dart';
+import 'task_assignment_tab.dart';
 
 class MemberListTab extends StatefulWidget {
-  const MemberListTab({super.key});
+  const MemberListTab({super.key, this.showAssignment = false});
+
+  final bool showAssignment;
 
   @override
   State<MemberListTab> createState() => _MemberListTabState();
@@ -38,10 +41,11 @@ class _MemberListTabState extends State<MemberListTab> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton(
+        heroTag: 'member-list-add',
         tooltip: 'Thêm thành viên',
         onPressed: () async {
           await pushScreen(context, const MemberFormScreen());
-          _reload();
+          if (mounted) _reload();
         },
         child: const Icon(Icons.person_add_alt_1),
       ),
@@ -75,7 +79,23 @@ class _MemberListTabState extends State<MemberListTab> {
                   children: [
                     const Icon(Icons.groups, size: 18, color: AppColors.success),
                     const SizedBox(width: 6),
-                    Text('Đang tham gia: $activeCount / ${all.length} thành viên'),
+                    Expanded(
+                      child: Text('Đang tham gia: $activeCount / ${all.length}'),
+                    ),
+                    if (widget.showAssignment)
+                      TextButton(
+                        onPressed: () async {
+                          await pushScreen(
+                            context,
+                            Scaffold(
+                              appBar: AppBar(title: const Text('Phân công')),
+                              body: const TaskAssignmentTab(),
+                            ),
+                          );
+                          if (mounted) _reload();
+                        },
+                        child: const Text('Phân công'),
+                      ),
                   ],
                 ),
               ),
@@ -93,7 +113,7 @@ class _MemberListTabState extends State<MemberListTab> {
                             child: ListTile(
                               onTap: () async {
                                 await pushScreen(context, MemberDetailScreen(memberId: m.id));
-                                _reload();
+                                if (mounted) _reload();
                               },
                               leading: PersonAvatar(m.name),
                               title: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w600)),
