@@ -162,3 +162,7 @@ Mẫu: `- [dd/mm] Xong: <chức năng> — file chính: <đường dẫn> — đ
 - [20/10] Chuyển sang Flutter + Supabase, bỏ code Kotlin.
 - [07/11] Thay code Kotlin bằng dự án Flutter `pccc_app`, nhánh `flutter`; thêm cộng tác viên.
 - [26/11] Đối chiếu repo: UI gần đủ mọi chức năng với dữ liệu mẫu, chưa nối Supabase; cập nhật bản đồ file và kiến trúc trong file này.
+- [11/12] Xong: Tạo Supabase schema và chạy 4 migration không lỗi.
+- [11/12] Xong: Tạo Storage bucket facility-documents ở chế độ Private.
+- [11/12] Xong: Kiểm tra cấu trúc Storage policies, document_access() và has_facility_role().
+- [11/12] Tiếp theo: Kiểm thử phân quyền truy cập tài liệu giữa các cơ sở.
